@@ -1,0 +1,144 @@
+/* Apple skin over the open-source fly-brain pages. Loaded after each page's own CSS, so equal-specificity rules win. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+
+:root {
+  --ab-ease: cubic-bezier(.2,.8,.2,1);
+  --ab-spring: cubic-bezier(.34,1.4,.5,1);
+  --ab-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --ab-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --blue: #0a84ff;
+}
+
+/* ---------- dark pages: connectome viewer, arena, structures ---------- */
+:root:has(#panel), :root:has(#top) {
+  --bg: #000; --panel: rgba(28,28,30,.72); --fg: #f5f5f7; --dim: #98989d; --acc: #7ff0cf; --line: rgba(255,255,255,.1); color-scheme: dark;
+}
+:root:has(#panel) body, :root:has(#top) body { font-family: var(--ab-font); -webkit-font-smoothing: antialiased; letter-spacing: -.005em; }
+
+#panel, #brainpanel {
+  border-radius: 22px; border: 1px solid rgba(255,255,255,.08);
+  background: var(--panel); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent;
+}
+#panel { top: 16px; left: 16px; max-height: calc(100% - 100px); }
+#brainpanel { top: 16px; right: 16px; bottom: 84px; }
+#panel header, #brainpanel header { padding: 18px 20px 14px; }
+#panel h1 { font: 600 19px/1.2 var(--ab-display); letter-spacing: -.02em; }
+#panel section { padding: 14px 20px; }
+#panel h2, #brainpanel h2 { text-transform: none; letter-spacing: -.01em; font: 600 13px/1.3 var(--ab-font); color: var(--fg); }
+#panel h2 { margin-bottom: 10px; }
+.row { gap: 8px; margin-bottom: 8px; }
+
+/* controls */
+:where(:root:has(#panel), :root:has(#top)) input, :where(:root:has(#panel), :root:has(#top)) select, :where(:root:has(#panel), :root:has(#top)) button { border-radius: 980px; border: 1px solid transparent; background: rgba(255,255,255,.09); padding: 6px 12px; transition: background .2s, transform .2s var(--ab-spring), box-shadow .2s; }
+:where(:root:has(#panel), :root:has(#top)) input[type=number], :where(:root:has(#panel), :root:has(#top)) input:not([type]), :where(:root:has(#panel), :root:has(#top)) input[type=text] { border-radius: 10px; }
+:where(:root:has(#panel), :root:has(#top)) input:focus-visible, :where(:root:has(#panel), :root:has(#top)) select:focus-visible, :where(:root:has(#panel), :root:has(#top)) button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10,132,255,.55); }
+:where(:root:has(#panel), :root:has(#top)) button:hover { background: rgba(255,255,255,.16); }
+:where(:root:has(#panel), :root:has(#top)) button:active { transform: scale(.95); }
+:where(:root:has(#panel), :root:has(#top)) button.primary, :where(:root:has(#panel), :root:has(#top)) .tools button.on { background: var(--blue); color: #fff; font-weight: 600; }
+:where(:root:has(#panel), :root:has(#top)) button.primary:hover { background: #0077ed; filter: none; }
+:where(:root:has(#panel), :root:has(#top)) select { appearance: none; -webkit-appearance: none; padding-right: 28px;
+  background: rgba(255,255,255,.09) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2398989d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px center; }
+:where(:root:has(#panel), :root:has(#top)) select option { background: #1c1c1e; color: #f5f5f7; }
+:where(:root:has(#panel), :root:has(#top)) input[type=range] { accent-color: var(--blue); background: none; border: 0; }
+:where(:root:has(#panel), :root:has(#top)) input[type=checkbox], :where(:root:has(#panel), :root:has(#top)) input[type=radio] { accent-color: var(--blue); }
+
+/* stat tiles */
+.stats { gap: 8px; }
+.stats div { background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 12px; }
+.stats b { font: 600 18px/1.15 var(--ab-display); letter-spacing: -.02em; }
+.stats span { font-size: 11px; }
+#drives li { background: rgba(127,240,207,.1); border-radius: 12px; padding: 6px 10px; animation: ab-pop .45s var(--ab-spring) both; }
+#legend span { transition: opacity .25s; }
+#legend i { border-radius: 50%; }
+#selinfo .partners div, #flies .fly, #groups .g { border-radius: 10px; transition: background .2s; }
+.eyes canvas { border-radius: 12px; background: #000; }
+#brain { background: rgba(0,0,0,.5); }
+.bar { border-radius: 99px; } .bar i { border-radius: 99px; transition: width .3s var(--ab-ease); }
+#bgload { border-radius: 980px; padding: 8px 14px; background: rgba(28,28,30,.8); backdrop-filter: blur(20px); bottom: 84px; }
+
+/* loading screen */
+#loading { background: radial-gradient(60% 50% at 50% 45%, #0b1a17 0%, #000 70%); gap: 14px; }
+#loading .title { font: 600 clamp(28px,4vw,44px)/1.1 var(--ab-display); letter-spacing: -.03em; font-style: normal; text-align: center;
+  background: linear-gradient(90deg, #f5f5f7 0%, #7ff0cf 50%, #f5f5f7 100%) 0 0/200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ab-sheen 3s linear infinite; }
+#loading #status { font-size: 14px; }
+#loading::after { content: ""; width: 180px; height: 3px; border-radius: 3px; margin-top: 6px;
+  background: linear-gradient(90deg, transparent, var(--acc, #7ff0cf), transparent) 0 0/50% 100% no-repeat, rgba(255,255,255,.1);
+  animation: ab-bar 1.4s var(--ab-ease) infinite; }
+.ab-veil { animation: ab-veil .9s var(--ab-ease) forwards; pointer-events: none; }
+
+/* entrance once the model is loaded (apple-app.js adds .ab-live) */
+.ab-live #panel { animation: ab-in-l .9s var(--ab-ease) both; }
+.ab-live #brainpanel { animation: ab-in-r .9s .08s var(--ab-ease) both; }
+.ab-live #panel section, .ab-live #panel header { animation: ab-rise .7s var(--ab-ease) both; }
+.ab-live #panel section:nth-of-type(1) { animation-delay: .12s } .ab-live #panel section:nth-of-type(2) { animation-delay: .18s }
+.ab-live #panel section:nth-of-type(3) { animation-delay: .24s } .ab-live #panel section:nth-of-type(4) { animation-delay: .3s }
+.ab-live canvas#c { animation: ab-zoom 1.6s var(--ab-ease) both; }
+
+/* ---------- structures page ---------- */
+#top { background: rgba(0,0,0,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); padding: 18px 28px 0; }
+#top h1 { font: 600 22px/1.2 var(--ab-display); letter-spacing: -.02em; }
+#nav a { font-size: 13px; transition: color .2s; } #nav a:hover, #nav a.on { color: var(--fg); text-decoration: none; }
+section.card { border-radius: 24px; border-color: rgba(255,255,255,.08); background: #111113; padding: 26px 30px; }
+section.card h2 { font: 600 22px/1.25 var(--ab-display); letter-spacing: -.02em; }
+section.card .algo { text-transform: none; letter-spacing: 0; font-size: 13px; }
+th { text-transform: none; letter-spacing: 0; }
+.motif { border-radius: 16px; background: rgba(255,255,255,.03); }
+.ab-r { opacity: 0; transform: translateY(40px) scale(.98); }
+.ab-r.ab-v { opacity: 1; transform: none; transition: opacity .9s var(--ab-ease), transform .9s var(--ab-ease); }
+
+/* ---------- body page (fly.html): keep its light studio, Apple tones ---------- */
+body:has(#hud) { --fg: #1d1d1f; --dim: #6e6e73; --acc: #0071e3; --panel: rgba(255,255,255,.66); font-family: var(--ab-font); -webkit-font-smoothing: antialiased; }
+body.dark:has(#hud) { --fg: #f5f5f7; --dim: #98989d; --acc: #2997ff; --panel: rgba(28,28,30,.66); }
+#hud, #controls, #tip, #cameraViews { border-radius: 20px; border: 1px solid var(--line); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); box-shadow: 0 12px 40px rgba(0,0,0,.12); }
+#hud { padding: 16px 18px; } #controls { padding: 14px; }
+#hud h1, body:has(#hud) #loading .title { font: 600 28px/1.1 var(--ab-display); letter-spacing: -.025em; font-style: normal; }
+body:has(#hud) #loading .title { background: none; color: var(--fg); animation: none; }
+body:has(#hud) #loading { background: inherit; }
+.seg { border-radius: 980px; padding: 2px; background: rgba(120,120,128,.14); border: 0; }
+.seg button { border-radius: 980px; transition: background .25s var(--ab-ease), color .25s; }
+.seg button + button { border-left: 0; }
+.seg button.on { background: var(--panel); color: var(--fg); box-shadow: 0 2px 8px rgba(0,0,0,.14); }
+body.dark .seg button.on { background: rgba(255,255,255,.16); color: var(--fg); }
+#cameraViews { bottom: 82px; } #hint { bottom: 64px; }
+.ab-live #hud { animation: ab-in-l .9s var(--ab-ease) both; }
+.ab-live #controls { animation: ab-in-r .9s .08s var(--ab-ease) both; }
+.ab-live #cameraViews { animation: ab-rise .9s .16s var(--ab-ease) both; }
+
+/* ---------- app switcher (added by apple-app.js) ---------- */
+.ab-switch { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50;
+  display: flex; gap: 2px; padding: 5px; max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none;
+  border-radius: 980px; background: rgba(28,28,30,.72); border: 1px solid rgba(255,255,255,.1);
+  backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: 0 16px 50px rgba(0,0,0,.4); font: 500 13px/1 var(--ab-font); letter-spacing: -.01em;
+  animation: ab-dock .9s .2s var(--ab-spring) both; }
+.ab-switch::-webkit-scrollbar { display: none; }
+.ab-switch a { position: relative; z-index: 1; padding: 9px 15px; border-radius: 980px; color: rgba(245,245,247,.72); text-decoration: none; white-space: nowrap; transition: color .25s; }
+.ab-switch a:hover, .ab-switch a[aria-current] { color: #fff; text-decoration: none; }
+.ab-switch a.home { font-weight: 600; color: #fff; }
+.ab-switch .ab-pill { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 980px; background: rgba(255,255,255,.16);
+  transition: left .45s var(--ab-spring), width .45s var(--ab-spring), opacity .3s; }
+.ab-switch a:active { transform: scale(.94); }
+.ab-switch a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(10,132,255,.6); }
+
+@keyframes ab-sheen { to { background-position: -200% 0; } }
+@keyframes ab-bar { from { background-position: -100% 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+@keyframes ab-veil { to { opacity: 0; transform: scale(1.06); filter: blur(8px); } }
+@keyframes ab-in-l { from { opacity: 0; transform: translateX(-28px) scale(.97); } }
+@keyframes ab-in-r { from { opacity: 0; transform: translateX(28px) scale(.97); } }
+@keyframes ab-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ab-zoom { from { opacity: 0; transform: scale(1.08); } }
+@keyframes ab-pop { from { opacity: 0; transform: scale(.9); } }
+@keyframes ab-dock { from { opacity: 0; transform: translate(-50%, 30px) scale(.9); } }
+
+@media (max-width: 700px) {
+  #panel { left: 10px; right: 10px; width: auto; top: 10px; max-height: 45%; }
+  .ab-switch { font-size: 12px; } .ab-switch a { padding: 8px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+  .ab-r { opacity: 1; transform: none; }
+}
