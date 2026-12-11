@@ -1,8 +1,8 @@
 {
   "name": "fly-brain-desktop",
   "productName": "Fly Brain",
-  "version": "2.0.1",
-  "description": "Fly Brain for Windows: a 165,122-neuron fruit fly brain you can watch, poke and plug into your games.",
+  "version": "2.1.0",
+  "description": "Fly Brain for Windows and Mac: a 165,122-neuron fruit fly brain you can watch, poke and plug into your games.",
   "main": "main.js",
   "author": "Fly Brain",
   "license": "MIT",
@@ -14,7 +14,9 @@
     "dist": "electron-builder --win --x64 --publish never",
     "release": "electron-builder --win --x64 --publish always",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node --test scripts/*.test.mjs"
+    "test": "node --test scripts/*.test.mjs",
+    "keys:mac": "sh scripts/build-keys-mac.sh",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -28,16 +30,40 @@
     "appId": "app.flybrain.desktop",
     "productName": "Fly Brain",
     "copyright": "Fly Brain. Model by lulzx (MIT).",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "keys.js", "ui/**/*", "package.json"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "keys.js",
+      "ui/**/*",
+      "package.json"
+    ],
     "extraResources": [
-      { "from": "model", "to": "model" },
-      { "from": "keys.ps1", "to": "keys.ps1" }
+      {
+        "from": "model",
+        "to": "model"
+      }
     ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
-      "artifactName": "FlyBrain-Setup.exe"
+      "artifactName": "FlyBrain-Setup.exe",
+      "extraResources": [
+        {
+          "from": "keys.ps1",
+          "to": "keys.ps1"
+        }
+      ]
     },
     "nsis": {
       "oneClick": true,
@@ -49,7 +75,40 @@
       "deleteAppDataOnUninstall": false
     },
     "publish": [
-      { "provider": "github", "owner": "ProProgramer123", "repo": "fly-brain-web", "releaseType": "release" }
-    ]
+      {
+        "provider": "github",
+        "owner": "ProProgramer123",
+        "repo": "fly-brain-web",
+        "releaseType": "release"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.education",
+      "minimumSystemVersion": "12.0",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "FlyBrain-mac-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "keys-mac",
+          "to": "keys-mac"
+        }
+      ],
+      "darkModeSupport": true
+    },
+    "dmg": {
+      "title": "Fly Brain",
+      "artifactName": "FlyBrain-mac-${arch}.${ext}"
+    }
   }
 }

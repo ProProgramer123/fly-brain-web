@@ -6,6 +6,7 @@ const on = (ch, fn) => { const h = (_e, ...a) => fn(...a); ipcRenderer.on(ch, h)
 contextBridge.exposeInMainWorld('native', {
   info: () => ipcRenderer.invoke('app:info'),
   open: url => ipcRenderer.invoke('app:open', String(url)),
+  privacy: pane => ipcRenderer.invoke('app:privacy', String(pane)),
   onFocus: fn => on('app:focus', fn),
   capture: {
     list: () => ipcRenderer.invoke('capture:list'),
@@ -16,6 +17,7 @@ contextBridge.exposeInMainWorld('native', {
     hold: codes => ipcRenderer.send('keys:hold', Array.from(codes || [], Number)),
     release: () => ipcRenderer.invoke('keys:release'),
     focus: () => ipcRenderer.invoke('keys:focus'),
+    trusted: prompt => ipcRenderer.invoke('keys:trusted', !!prompt),
     onStatus: fn => on('keys:status', fn),
   },
   onHotkey: fn => on('hotkey:toggle', fn),

@@ -301,3 +301,10 @@ option{background:var(--s1)}
 /* reduce motion: keep fades, drop movement */
 html.reduce *,html.reduce *::before,html.reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.12s!important;transition-delay:0s!important}
 html.reduce .page,html.reduce .page .rv{transform:none!important;filter:none!important}
+
+/* ---------- macOS: traffic lights sit at the top left of the sidebar, no window buttons on the right ---------- */
+html.mac{--wco-right:0px}
+html.mac .side{padding-top:46px;background:rgba(28,28,30,.38)}
+html.mac .main{background:rgba(11,11,13,.96)}
+html.mac .app.noside .bar{padding-left:84px}
+html.mac .bar{transition:border-color .3s,background .3s,padding-left .6s var(--ease)}

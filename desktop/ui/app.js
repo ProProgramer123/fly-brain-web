@@ -15,6 +15,16 @@ const save = () => localStorage.setItem('fb.settings', JSON.stringify(settings))
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 root.classList.toggle('mica', params.get('mica') === '1');
+const MAC = params.get('os') === 'darwin';
+root.classList.toggle('mac', MAC);
+// One set of words for both apps: on a Mac, say Mac and show Mac shortcuts.
+if (MAC) {
+  const words = [[/for Windows/g, 'for Mac'], [/your PC/g, 'your Mac'], [/Ctrl ?\+? ?([KB])\b/g, '⌘$1']];
+  const fix = s => words.reduce((t, [re, to]) => t.replace(re, to), s);
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) n.nodeValue = fix(n.nodeValue);
+  for (const el of document.querySelectorAll('[title]')) el.title = fix(el.title);
+}
 // keep the title bar's own controls clear of the Windows minimise/maximise/close buttons
 const wco = navigator.windowControlsOverlay;
 const fitTitlebar = () => { const r = wco?.visible && wco.getTitlebarAreaRect(); if (r && r.width > 0) root.style.setProperty('--wco-right', `${Math.max(0, innerWidth - r.x - r.width)}px`); };
@@ -221,7 +231,13 @@ async function refreshWindows() {
   const btn = $('#refreshWins'); btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
   try { windows = await native.capture.list(); } catch (e) { windows = []; console.error(e); }
   const box = $('#wins');
-  if (!windows.length) { box.innerHTML = '<p class="empty">No windows to show. Open your game, then refresh.</p>'; return; }
+  if (!windows.length) {
+    box.innerHTML = MAC
+      ? '<p class="empty">No windows to show. Open your game, and allow Fly Brain under Screen Recording in System Settings, then quit and reopen Fly Brain. <a id="openScreenPrivacy">Open Screen Recording settings</a></p>'
+      : '<p class="empty">No windows to show. Open your game, then refresh.</p>';
+    $('#openScreenPrivacy')?.addEventListener('click', () => native.privacy('ScreenCapture'));
+    return;
+  }
   box.innerHTML = '';
   windows.sort((a, b) => a.screen - b.screen).forEach((w, i) => {
     const b = document.createElement('button');
@@ -357,6 +373,12 @@ function setRun() {
 async function startControl() {
   if (running || counting) return;
   if (!picked) { go('play'); toast('Pick a window for the fly to play first'); return; }
+  // macOS: posting keys needs Accessibility; ask before the countdown, not mid-game
+  if (MAC && !(await native.keys.trusted(true))) {
+    toast('Allow Fly Brain under Accessibility in System Settings, then press Start again', 6000);
+    native.privacy('Accessibility');
+    return;
+  }
   ensureArena(true);
   if (settings.countdown) {
     const my = ++counting; const cd = $('#countdown'), num = $('#cdNum');
@@ -372,7 +394,7 @@ async function startControl() {
   const r = await native.keys.target(picked.id);
   if (settings.focusGame) native.keys.focus();
   engine.reset(); focused = true; running = true; setRun();
-  if (!r.ok) toast('Key output works on Windows only. The fly still sees and drives the meters.', 4200);
+  if (!r.ok) toast("Key output isn't available on this computer. The fly still sees and drives the meters.", 4200);
   else toast('The fly is playing. Press F8 to stop.');
 }
 async function stopControl() {
@@ -388,6 +410,7 @@ native.onHotkey(({ stop } = {}) => { if (stop || running || counting) stopContro
 native.keys.onStatus(s => {
   if (s.state === 'focus') { focused = s.focused; if (running) setRun(); }
   else if (s.state === 'error') console.warn('keys:', s.message);
+  else if (s.state === 'permission' && !s.granted && running) toast('Keys are blocked until Fly Brain is allowed under Accessibility in System Settings', 6000);
   else if (s.state === 'stopped' && running) { running = false; setRun(); toast('Key output stopped'); }
 });
 setRun();
@@ -491,6 +514,11 @@ $('#updBtn').onclick = async () => {
   $('#updText').textContent = 'Checking for updates…';
   const r = await native.update.check();
   if (r.state === 'unavailable') $('#updText').textContent = 'Updates are available in the installed app.';
+  if (r.state === 'update-not-available') $('#updText').textContent = "You're up to date.";
+  if (r.state === 'manual') { // Mac beta: no self-update yet, so the button opens the download page
+    updReady = true; $('#updText').textContent = `Version ${r.version} is out. Download it to update.`;
+    $('#updBtn').textContent = 'Download update'; $('#updBtn').classList.add('primary'); $('#updDot').hidden = false;
+  }
   if (r.state === 'error') $('#updText').textContent = "Couldn't check for updates right now.";
 };
 native.update.onStatus(s => {
@@ -516,7 +544,7 @@ const actions = () => [
   { t: 'Add a fly', hint: 'Arena', icon: 'i-fly', run: () => arenaClick('addFly') },
   { t: 'Add a female fly', hint: 'Arena', icon: 'i-fly', run: () => arenaClick('addFemale') },
   { t: 'Launch a looming threat', hint: 'Arena', icon: 'i-arena', run: () => arenaClick('threat') },
-  { t: settings.sidebar ? 'Hide the sidebar' : 'Show the sidebar', hint: 'Ctrl B', icon: 'i-side', run: () => setSidebar(!settings.sidebar) },
+  { t: settings.sidebar ? 'Hide the sidebar' : 'Show the sidebar', hint: MAC ? '⌘B' : 'Ctrl B', icon: 'i-side', run: () => setSidebar(!settings.sidebar) },
   { t: 'Check for updates', hint: 'Settings', icon: 'i-refresh', run: () => { go('settings'); $('#updBtn').click(); } },
 ];
 let palItems = [], palSel = 0;
@@ -554,7 +582,8 @@ function previewNative() {
     open: async url => window.open(url, '_blank'),
     onFocus: noop,
     capture: { list: async () => [['Minecraft', '#3a7d44', '#7cb342'], ['Hollow Knight', '#1b2735', '#4a6b8a'], ['Celeste', '#5b2a86', '#e94e77'], ['Notepad', '#ddd', '#aaa']].map(([n, a, b], i) => ({ id: 'window:' + (i + 1) + ':0', name: n, screen: false, thumb: thumb(a, b), icon: null })).concat([{ id: 'screen:0:0', name: 'Display 1', screen: true, thumb: thumb('#111', '#333') }]), choose: async () => true },
-    keys: { target: async () => ({ ok: false }), hold: () => {}, release: async () => {}, focus: async () => {}, onStatus: noop },
+    privacy: async () => {},
+    keys: { target: async () => ({ ok: false }), hold: () => {}, release: async () => {}, focus: async () => {}, trusted: async () => true, onStatus: noop },
     onHotkey: noop,
     update: { check: async () => ({ state: 'unavailable' }), install: async () => {}, onStatus: noop },
   };
