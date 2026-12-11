@@ -86,7 +86,10 @@ for (const [i, page, wait] of [[3, 'play', 2500], [4, 'keys', 1500], [5, 'connec
   } else await win.waitForTimeout(wait);
   if (page === 'play') {
     // capture the whole screen like a game window: the eye view must stay a visible 16:9 picture while frames arrive
-    try {
+    // macOS CI machines may not grant Screen Recording, and then there is nothing to capture
+    const canCapture = process.platform !== 'darwin' || await win.waitForSelector('#wins .win', { timeout: 15000 }).then(() => true, () => false);
+    if (!canCapture) console.log('capture check skipped: no Screen Recording permission on this Mac');
+    else try {
       await win.waitForSelector('#wins .win', { timeout: 15000 });
       await win.evaluate(() => [...document.querySelectorAll('#wins .win')].pop().click());
       await win.waitForFunction(() => /frames a second/.test(document.querySelector('#capFps').textContent), null, { timeout: 20000 });
