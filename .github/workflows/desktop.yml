@@ -1,0 +1,76 @@
+# Builds the Fly Brain Windows app: bundles the open-source fly brain model, runs the unit tests and
+# an end-to-end smoke test of the real app, and packages FlyBrain-Setup.exe.
+# Pull requests upload the installer and screenshots as build artifacts. Pushes to main also publish a
+# GitHub release (tag v<version> from desktop/package.json), which is what the website's download
+# button and the app's auto-updater point at. Bump the version in desktop/package.json to ship an update.
+name: Windows app
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Cache the model build
+        uses: actions/cache@v4
+        with:
+          path: |
+            desktop/.model-src/node_modules
+          key: model-deps-${{ hashFiles('desktop/scripts/build-model.mjs') }}
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the fly brain model
+        run: npm run model
+
+      - name: Smoke test the app
+        run: npm run smoke
+
+      - name: Package the installer
+        shell: bash
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then PUBLISH=always; else PUBLISH=never; fi
+          npx electron-builder --win --x64 --publish "$PUBLISH"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: FlyBrain-Setup
+          path: desktop/dist/FlyBrain-Setup.exe
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots
+          path: desktop/smoke-shots/
+          if-no-files-found: ignore

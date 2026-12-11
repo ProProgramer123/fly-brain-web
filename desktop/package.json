@@ -1,0 +1,55 @@
+{
+  "name": "fly-brain-desktop",
+  "productName": "Fly Brain",
+  "version": "2.0.0",
+  "description": "Fly Brain for Windows: a 165,122-neuron fruit fly brain you can watch, poke and plug into your games.",
+  "main": "main.js",
+  "author": "Fly Brain",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://fly-brain-web.vercel.app",
+  "scripts": {
+    "model": "node scripts/build-model.mjs",
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never",
+    "release": "electron-builder --win --x64 --publish always",
+    "smoke": "node scripts/smoke.mjs",
+    "test": "node --test scripts/*.test.mjs"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.0"
+  },
+  "build": {
+    "appId": "app.flybrain.desktop",
+    "productName": "Fly Brain",
+    "copyright": "Fly Brain. Model by lulzx (MIT).",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "keys.js", "ui/**/*", "package.json"],
+    "extraResources": [
+      { "from": "model", "to": "model" },
+      { "from": "keys.ps1", "to": "keys.ps1" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "FlyBrain-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Fly Brain",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      { "provider": "github", "owner": "ProProgramer123", "repo": "fly-brain-web", "releaseType": "release" }
+    ]
+  }
+}

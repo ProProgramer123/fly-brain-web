@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fly Brain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 64 64"><path d="M32 45V19M24 25L12 14M40 25l12-11M23 33H9m32 0h14M24 42L12 52m28-10 12 10" stroke="currentColor" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="33" rx="10" ry="17" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-arena" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8.5" ry="4.5"/><path d="M12 14V5m0 0 3 2m-3-2-3 2"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="13" r="2.4"/><circle cx="5.5" cy="18" r="2"/><circle cx="18.5" cy="17.5" r="2"/><path d="m7.7 8.2 2.6 3.1m3.6-.4 2.7-3.4M10.2 14.6l-3 2.2m6.6-1.9 3 1.6"/></symbol>
+  <symbol id="i-hex" viewBox="0 0 24 24"><path d="m12 3 7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 12 4.6 7.8M12 12l7.4-4.2M12 12v8.6"/></symbol>
+  <symbol id="i-fly" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="3" ry="6"/><circle cx="12" cy="6.2" r="2"/><path d="M9.4 11 4 7.5c-1-.6-2 .6-1.2 1.5L9 13.2m5.6-2.2L20 7.5c1-.6 2 .6 1.2 1.5L15 13.2M9 16l-4 3m10-3 4 3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.8v13c3.5-.3 6 .2 8 1.7 2-1.5 4.5-2 8-1.7v-13c-3.5-.3-6 .2-8 1.7zm0 0v13"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.6 3.2a2.6 2.6 0 0 1-4.5 1.2L14.6 16H9.4l-1.7 1.4a2.6 2.6 0 0 1-4.5-1.2L2.6 13A5 5 0 0 1 7.5 7z"/><path d="M7.5 10v3.5M5.8 11.8h3.5"/><circle cx="16" cy="10.6" r=".6"/><circle cx="17.6" cy="12.6" r=".6"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 9.5h.01M9 9.5h.01M12 9.5h.01M15 9.5h.01M18 9.5h.01M6 12.5h.01M18 12.5h.01M8.5 15h7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6m0 13.2v2.6M2.8 12h2.6m13.2 0h2.6M5.5 5.5l1.9 1.9m9.2 9.2 1.9 1.9m0-13-1.9 1.9m-9.2 9.2-1.9 1.9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="3.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" stroke-width="2.6"/></symbol>
+  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="brand"><svg class="logo"><use href="#i-logo"/></svg><div><b>Fly Brain</b><small>for Windows</small></div></div>
+    <button class="search" id="openPalette"><svg><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <nav id="nav" aria-label="Sections">
+      <div class="pill-hl" id="pillHl" aria-hidden="true"></div>
+      <a data-page="home" class="on"><svg><use href="#i-home"/></svg>Home</a>
+      <p class="sec">Explore</p>
+      <a data-page="arena"><svg><use href="#i-arena"/></svg>Arena<i class="live" id="arenaDot" hidden></i></a>
+      <a data-page="connectome"><svg><use href="#i-brain"/></svg>Connectome</a>
+      <a data-page="structures"><svg><use href="#i-hex"/></svg>Structures</a>
+      <a data-page="fly"><svg><use href="#i-fly"/></svg>3D fly</a>
+      <a data-page="textbook"><svg><use href="#i-book"/></svg>Textbook</a>
+      <p class="sec">Play</p>
+      <a data-page="play"><svg><use href="#i-game"/></svg>Game control<i class="live red" id="playDot" hidden></i></a>
+      <a data-page="keys"><svg><use href="#i-keys"/></svg>Key mappings</a>
+      <p class="sec">App</p>
+      <a data-page="settings"><svg><use href="#i-gear"/></svg>Settings<i class="badge" id="updDot" hidden>1</i></a>
+    </nav>
+    <div class="side-foot">
+      <p><i class="dot"></i>Open-source neural model</p>
+      <small id="modelLine">MaleCNS connectome, flyvis eyes, MuJoCo body. Runs on your PC.</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="bar" id="bar">
+      <button class="icon-btn" id="toggleSide" title="Hide sidebar (Ctrl+B)"><svg><use href="#i-side"/></svg></button>
+      <div class="crumb"><span>Fly Brain</span><svg><use href="#i-arrow"/></svg><b id="crumb">Home</b></div>
+      <div class="bar-right">
+        <span class="chip" id="brainChip"><i></i><span>Brain asleep</span></span>
+        <button class="chip stop" id="gameChip" hidden><i></i><span>Controlling game</span><kbd>F8</kbd></button>
+      </div>
+    </header>
+
+    <div class="pages" id="pages">
+
+      <!-- HOME -->
+      <section class="page on" data-page="home">
+        <div class="hero">
+          <canvas id="heroBrain" class="hero-brain" aria-hidden="true"></canvas>
+          <div class="hero-copy">
+            <p class="eyebrow rv">Fly Brain for Windows</p>
+            <h1 class="rv">A real brain.<br><span class="grad">Right on your desktop.</span></h1>
+            <p class="lead rv">165,122 neurons wired exactly like a fruit fly's, running live on your PC. Give it a world, watch it think, or hand it the controls of your game.</p>
+            <div class="cta rv">
+              <button class="btn primary lg" data-go="arena" data-run="1"><svg><use href="#i-play"/></svg>Wake the brain</button>
+              <button class="btn ghost lg" data-go="play">Let it play a game</button>
+            </div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat rv"><b data-count="165122">0</b><span>neurons, every one modelled</span></div>
+          <div class="stat rv"><b data-count="104" data-suffix="M">0</b><span>synapses from the connectome</span></div>
+          <div class="stat rv"><b data-count="1442">0</b><span>eye columns seeing the world</span></div>
+          <div class="stat rv live-stat"><b id="liveSim">Asleep</b><span id="liveSub">Wake the brain to watch it run</span></div>
+        </div>
+        <h2 class="h2 rv">Explore</h2>
+        <div class="cards">
+          <button class="card rv" data-go="arena"><svg><use href="#i-arena"/></svg><b>Arena</b><span>Drop flies into a world with food, smells, heat and threats. Watch them decide.</span></button>
+          <button class="card rv" data-go="connectome"><svg><use href="#i-brain"/></svg><b>Connectome</b><span>Every neuron's real shape. Stimulate a cell type and see activity spread.</span></button>
+          <button class="card rv" data-go="play"><svg><use href="#i-game"/></svg><b>Game control</b><span>The fly watches a game window and its neurons press your keys.</span></button>
+          <button class="card rv" data-go="structures"><svg><use href="#i-hex"/></svg><b>Structures</b><span>Ring attractors, expansion coding and the circuits the wiring computes.</span></button>
+          <button class="card rv" data-go="fly"><svg><use href="#i-fly"/></svg><b>3D fly</b><span>A studio-lit fruit fly you can spin, zoom and fly.</span></button>
+          <button class="card rv" data-go="textbook"><svg><use href="#i-book"/></svg><b>Textbook</b><span>Compiling the Fly Brain: how the model works, chapter by chapter.</span></button>
+        </div>
+      </section>
+
+      <!-- MODEL FRAMES -->
+      <section class="page frame" data-page="arena" data-src="/model/arena.html"></section>
+      <section class="page frame" data-page="connectome" data-src="/model/index.html"></section>
+      <section class="page frame" data-page="structures" data-src="/model/structures.html"></section>
+      <section class="page frame" data-page="fly" data-src="/model/fly.html"></section>
+      <section class="page frame" data-page="textbook" data-src="/model/textbook/index.html"></section>
+
+      <!-- GAME CONTROL -->
+      <section class="page scroll" data-page="play">
+        <div class="wrap">
+          <p class="eyebrow rv">Game control</p>
+          <h1 class="rv">Let the fly play.</h1>
+          <p class="lead rv">Pick a game window. The fly sees it through its compound eyes, and its walking, turning and flight neurons press your keys. Press <kbd>F8</kbd> anywhere to start or stop.</p>
+
+          <div class="runbar rv" id="runbar">
+            <div class="ring" id="runRing"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="p" cx="22" cy="22" r="19"/></svg><i></i></div>
+            <div class="runtext"><b id="runTitle">Ready when you are</b><span id="runSub">Pick a window below, then start.</span></div>
+            <button class="btn primary lg" id="runBtn"><svg><use href="#i-play"/></svg><span>Start</span><kbd>F8</kbd></button>
+          </div>
+
+          <div class="grid2">
+            <div class="panel rv">
+              <div class="ph"><div><p class="k">Step 1</p><h3>Pick a window</h3></div><button class="icon-btn" id="refreshWins" title="Refresh"><svg><use href="#i-refresh"/></svg></button></div>
+              <div class="wins" id="wins"><p class="empty">Looking for windows…</p></div>
+            </div>
+            <div class="panel rv">
+              <div class="ph"><div><p class="k">Step 2</p><h3>What the fly sees</h3></div><span class="fps" id="capFps">Not capturing</span></div>
+              <div class="eyeview"><canvas id="eyeCanvas" width="640" height="360"></canvas><p class="eyecap" id="eyeCap">Pick a window to see it through the fly's eyes.</p></div>
+              <div class="rows">
+                <label class="row"><span><b>Show the game to the fly</b><small>Its eyes see the window instead of the arena</small></span><input type="checkbox" class="sw" id="optVision" checked></label>
+                <label class="row"><span><b>Field of view</b><small id="fovLabel">120° wide</small></span><input type="range" id="optFov" min="60" max="200" step="5" value="120"></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel rv">
+            <div class="ph"><div><p class="k">Step 3</p><h3>Neural drives</h3></div>
+              <label class="mini">Driving fly <select id="flyPick"><option value="0">Fly 1</option></select></label></div>
+            <div class="drives" id="drives"></div>
+            <p class="fine">Keys only reach the window you picked, and only while it's in front. Everything lets go the moment it isn't, or when you press <kbd>F8</kbd>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- KEY MAPPINGS -->
+      <section class="page scroll" data-page="keys">
+        <div class="wrap">
+          <p class="eyebrow rv">Key mappings</p>
+          <h1 class="rv">Make movement yours.</h1>
+          <p class="lead rv">Choose which key each neural drive presses. A key goes down when its drive passes the press level and comes back up below the release level.</p>
+          <div class="seg rv" id="presetSeg" role="tablist"><i class="seg-hl"></i><button data-preset="wasd">WASD</button><button data-preset="arrows">Arrow keys</button><button data-preset="custom">Custom</button></div>
+          <div class="panel list rv" id="maps"></div>
+          <div class="btnrow rv">
+            <button class="btn" id="exportMap">Export profile</button>
+            <button class="btn" id="importMap">Import profile</button>
+            <button class="btn" id="resetMap">Reset</button>
+            <input type="file" id="importFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page scroll" data-page="settings">
+        <div class="wrap narrow">
+          <p class="eyebrow rv">Fly Brain</p>
+          <h1 class="rv">Settings</h1>
+          <h4 class="gh rv">Simulation</h4>
+          <div class="panel list rv">
+            <label class="row"><span><b>Use the graphics card</b><small>Runs the brain on WebGPU when your PC supports it. Much faster.</small></span><input type="checkbox" class="sw" data-set="gpu"></label>
+            <label class="row"><span><b>Fly vision</b><small>Turn off to run blind flies that navigate by smell, taste and touch.</small></span><input type="checkbox" class="sw" data-set="vision"></label>
+            <label class="row"><span><b>Most flies at once</b><small>Each fly is a whole brain. Fewer flies use less memory.</small></span>
+              <select data-set="flies"><option value="0">Automatic</option><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="12">12</option></select></label>
+          </div>
+          <h4 class="gh rv">Game control</h4>
+          <div class="panel list rv">
+            <label class="row"><span><b>Count down before starting</b><small>Three seconds to get into your game.</small></span><input type="checkbox" class="sw" data-set="countdown"></label>
+            <label class="row"><span><b>Bring the game to the front</b><small>Switches to the game window when control starts.</small></span><input type="checkbox" class="sw" data-set="focusGame"></label>
+            <label class="row"><span><b>Vision frame rate</b><small>How often the fly's eyes get a new picture of the game.</small></span>
+              <select data-set="capFps"><option value="10">10 per second</option><option value="20">20 per second</option><option value="30">30 per second</option></select></label>
+          </div>
+          <h4 class="gh rv">Appearance</h4>
+          <div class="panel list rv">
+            <label class="row"><span><b>Reduce motion</b><small>Calmer transitions and a still brain.</small></span><input type="checkbox" class="sw" data-set="reduceMotion"></label>
+          </div>
+          <h4 class="gh rv">Updates</h4>
+          <div class="panel list rv">
+            <div class="row"><span><b>Fly Brain <span id="verLabel"></span></b><small id="updText">Updates download in the background.</small></span><button class="btn" id="updBtn">Check for updates</button></div>
+          </div>
+          <h4 class="gh rv">About</h4>
+          <div class="panel list rv about">
+            <div class="row"><span><b>The model</b><small>The brain is <a data-href="https://github.com/Lulzx/fly-brain">fly-brain by lulzx</a> (MIT licence): the male fruit fly connectome from Janelia, flyvis compound eyes and a MuJoCo flybody, run as a spiking network. <span id="modelCommit"></span></small></span></div>
+            <div class="row"><span><b>Website</b><small><a data-href="https://fly-brain-web.vercel.app">fly-brain-web.vercel.app</a></small></span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="palette" id="palette" hidden>
+  <div class="pal-box" role="dialog" aria-label="Search">
+    <div class="pal-in"><svg><use href="#i-search"/></svg><input id="palInput" placeholder="Go to a page or run an action" autocomplete="off" spellcheck="false"></div>
+    <div class="pal-list" id="palList"></div>
+  </div>
+</div>
+<div class="countdown" id="countdown" hidden><div><b id="cdNum">3</b><span id="cdSub">Switch to your game</span></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
