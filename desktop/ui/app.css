@@ -62,14 +62,13 @@ nav a.on svg{color:var(--mint)}
 .main{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--s0)}
 html.mica .main{background:rgba(11,11,13,.94)}
 .bar{height:var(--bar);flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;-webkit-app-region:drag;border-bottom:1px solid transparent;transition:border-color .3s,background .3s;
-  padding-right:calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 12px)}
+  padding-right:calc(var(--wco-right,140px) + 12px)}
 .bar.scrolled{border-bottom-color:var(--sep);background:rgba(11,11,13,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .bar button,.bar .chip{-webkit-app-region:no-drag}
 .crumb{display:flex;align-items:center;gap:6px;color:var(--t3);font-size:13px;white-space:nowrap}
 .crumb svg{width:12px;height:12px}
 .crumb b{color:var(--t1);font-weight:600}
-.bar-right{margin-left:auto;display:flex;gap:8px;align-items:center;padding-right:138px}
-html.wco .bar-right{padding-right:0}
+.bar-right{margin-left:auto;display:flex;gap:8px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:14px;border:0;background:rgba(255,255,255,.07);color:var(--t2);font:500 12px/1 inherit;white-space:nowrap;cursor:default;transition:background .3s,color .3s,transform .4s var(--spring)}
 .chip i{width:7px;height:7px;border-radius:50%;background:var(--t3);transition:background .3s}
 .chip.on{color:#c9f7e9;background:rgba(127,240,207,.12)}
