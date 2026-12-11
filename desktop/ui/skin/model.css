@@ -1,6 +1,6 @@
 /* Injected by the Fly Brain app into the model's pages (arena, connectome, structures, 3D fly, textbook).
    It only restyles: same controls, same layout, the app's typography, materials and motion. */
-:root{--bg:#0b0b0d;--panel:rgba(28,28,30,.72);--fg:#f5f5f7;--dim:#8e8e93;--acc:#0a84ff;--line:rgba(255,255,255,.08);
+:root:root{--bg:#0b0b0d;--panel:rgba(28,28,30,.72);--fg:#f5f5f7;--dim:#8e8e93;--acc:#0a84ff;--line:rgba(255,255,255,.08);
   --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.36,.64,1)}
 html,body{font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 ::selection{background:rgba(10,132,255,.45)}
@@ -27,8 +27,8 @@ input,select,button{border:0;border-radius:9px;background:rgba(255,255,255,.08);
 button{border-radius:980px;padding:6px 13px;font-weight:500}
 button:hover{background:rgba(255,255,255,.14)}
 button:active{transform:scale(.95);transition-duration:.1s}
-button.primary,.tools button.on{background:var(--acc);color:#fff;font-weight:600}
-button.primary:hover{background:#409cff;filter:none}
+html body button.primary,html body .tools button.on{background:var(--acc);color:#fff;font-weight:600;border-color:transparent}
+html body button.primary:hover{background:#409cff;filter:none}
 input:focus,select:focus{outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.35)}
 button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.55)}
 select{-webkit-appearance:none;appearance:none;padding-right:26px;background:rgba(255,255,255,.08) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/9px 6px}

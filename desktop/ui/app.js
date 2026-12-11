@@ -15,7 +15,10 @@ const save = () => localStorage.setItem('fb.settings', JSON.stringify(settings))
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 root.classList.toggle('mica', params.get('mica') === '1');
-root.classList.toggle('wco', !!navigator.windowControlsOverlay?.visible);
+// keep the title bar's own controls clear of the Windows minimise/maximise/close buttons
+const wco = navigator.windowControlsOverlay;
+const fitTitlebar = () => { const r = wco?.visible && wco.getTitlebarAreaRect(); if (r && r.width > 0) root.style.setProperty('--wco-right', `${Math.max(0, innerWidth - r.x - r.width)}px`); };
+fitTitlebar(); wco?.addEventListener('geometrychange', fitTitlebar); addEventListener('resize', fitTitlebar);
 const applyMotion = () => root.classList.toggle('reduce', settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
 applyMotion();
 
