@@ -16,8 +16,8 @@ Import this repository in Vercel as a static project (no build command, output d
 
 Download the old deployment's files from the Vercel dashboard (Deployment, then Source, then the output files), copy `assets/`, `model/`, `connectome/`, `downloads/`, `icons/`, `account/`, `manifest.webmanifest`, `favicon.svg` and the `api/` functions into this repo, and remove the catch-all rewrite from `vercel.json`.
 
-## Windows app
+## Windows and Mac apps
 
-`desktop/` holds the Fly Brain Windows app (Electron, with the fly brain model bundled). GitHub Actions builds
-`FlyBrain-Setup.exe` and publishes it as a GitHub release; the homepage's Windows download links to the latest
-release. See [desktop/README.md](desktop/README.md).
+`desktop/` holds the Fly Brain desktop app (Electron, with the fly brain model bundled). GitHub Actions builds
+`FlyBrain-Setup.exe` and the Mac beta `.dmg` files and publishes them as a GitHub release; the homepage's downloads
+link to the latest release. See [desktop/README.md](desktop/README.md).

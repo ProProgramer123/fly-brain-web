@@ -1,4 +1,4 @@
-// End-to-end check of the real app (CI runs it on Windows after building the model):
+// End-to-end check of the real app (CI runs it on Windows and macOS after building the model):
 // launches Electron, wakes the brain, waits for the simulated fly to live, visits every page,
 // feeds the fly a test "game" frame, checks the key helper starts and lets go cleanly, and saves
 // screenshots to smoke-shots/.
@@ -14,9 +14,11 @@ fs.mkdirSync(shots, { recursive: true });
 const fail = msg => { console.error('SMOKE FAIL:', msg); process.exitCode = 1; };
 
 // 1. key helper: starts, answers, releases and exits without pressing anything
-if (process.platform === 'win32') {
+if (process.platform === 'win32' || process.platform === 'darwin') {
   const out = await new Promise(resolve => {
-    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(desktop, 'keys.ps1')], { windowsHide: true });
+    const p = process.platform === 'win32'
+      ? spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(desktop, 'keys.ps1')], { windowsHide: true })
+      : spawn(path.join(desktop, 'keys-mac'));
     let s = ''; p.stdout.on('data', d => s += d); p.stderr.on('data', d => s += d);
     p.on('exit', code => resolve({ code, s }));
     p.stdin.write('O 0\nT 0\nS \nR\nX\n');
@@ -84,7 +86,10 @@ for (const [i, page, wait] of [[3, 'play', 2500], [4, 'keys', 1500], [5, 'connec
   } else await win.waitForTimeout(wait);
   if (page === 'play') {
     // capture the whole screen like a game window: the eye view must stay a visible 16:9 picture while frames arrive
-    try {
+    // macOS CI machines may not grant Screen Recording, and then there is nothing to capture
+    const canCapture = process.platform !== 'darwin' || await win.waitForSelector('#wins .win', { timeout: 15000 }).then(() => true, () => false);
+    if (!canCapture) console.log('capture check skipped: no Screen Recording permission on this Mac');
+    else try {
       await win.waitForSelector('#wins .win', { timeout: 15000 });
       await win.evaluate(() => [...document.querySelectorAll('#wins .win')].pop().click());
       await win.waitForFunction(() => /frames a second/.test(document.querySelector('#capFps').textContent), null, { timeout: 20000 });

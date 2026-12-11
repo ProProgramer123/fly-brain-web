@@ -202,7 +202,7 @@ footer a:hover{text-decoration:underline}
     <div class="ctas in1 d4">
       <a class="pill" href="/app/">Try it in your browser</a>
       <a class="pill ghost" href="https://github.com/ProProgramer123/fly-brain-web/releases/latest/download/FlyBrain-Setup.exe">Download for Windows</a>
-      <a class="more" href="#mac">Mac preview</a>
+      <a class="more" href="#mac">Mac beta</a>
     </div>
   </div>
   <div class="stage" id="stage"><canvas id="c1" aria-label="The fly brain's neurons, drawn as a glowing 3D point cloud, firing in cascades"></canvas></div>
@@ -333,41 +333,41 @@ footer a:hover{text-decoration:underline}
     <p class="note rv" style="font-size:clamp(17px,1.8vw,21px);margin-top:20px;line-height:1.4">Open it in Safari, Chrome, Edge, Firefox, Brave, Opera, Vivaldi or any modern browser. The installable web app runs the real neural simulation on your device.</p>
     <div class="pg">
       <div class="pt rv"><h3>Windows</h3><p>Windows 10 and 11, 64-bit. The whole brain is built in, so it runs offline, updates itself, and includes game control: the fly watches your game window and presses your keys.</p><a class="more" href="https://github.com/ProProgramer123/fly-brain-web/releases/latest/download/FlyBrain-Setup.exe">Download</a></div>
-      <div class="pt rv" style="--d:.08s"><h3>macOS</h3><p>A native desktop preview for Apple silicon and Intel Macs running macOS 13 Ventura or newer.</p><a class="more" href="#mac">See Mac downloads</a></div>
+      <div class="pt rv" style="--d:.08s"><h3>macOS</h3><p>The desktop app in beta, for Apple silicon and Intel Macs running macOS 12 Monterey or newer.</p><a class="more" href="#mac">See Mac downloads</a></div>
       <div class="pt rv" style="--d:.16s"><h3>ChromeOS</h3><p>Install the web app straight from your browser. It opens in its own window like any other app.</p><a class="more" href="/app/">Install web app</a></div>
       <div class="pt rv"><h3>Linux</h3><p>Run the full simulation in any modern browser, then install it as an app.</p><a class="more" href="/app/">Install web app</a></div>
       <div class="pt rv" style="--d:.08s"><h3>Android</h3><p>Open the web app in your browser and add it to your home screen.</p><a class="more" href="/app/">Add to home screen</a></div>
       <div class="pt rv" style="--d:.16s"><h3>iPhone and iPad</h3><p>Open the web app in Safari, tap Share, then Add to Home Screen.</p><a class="more" href="/app/">Add to home screen</a></div>
     </div>
-    <p class="note">The web app needs internet to load the model files; the Windows app has them built in. Native game-window control is available in the Windows app and implemented in the Mac desktop preview.</p>
+    <p class="note">The web app needs internet to load the model files; the Windows app has them built in. Game control, where the fly plays a game window, is in the Windows app and the Mac beta.</p>
   </div>
 </section>
 
 <section class="mac" id="mac">
   <div class="wrap">
-    <p class="k rv">Native Mac desktop, version 1.0.5</p>
-    <h2 class="big rv">Bring the fly to your Mac.<span class="badge">Developer preview</span></h2>
-    <p class="lead rv">The real brain, full-body simulation, live connectome, vision, hearing, macros and keyboard and mouse bindings in a dedicated desktop app. macOS 13 Ventura or newer.</p>
+    <p class="k rv">Fly Brain for Mac</p>
+    <h2 class="big rv">Bring the fly to your Mac.<span class="badge">Beta</span></h2>
+    <p class="lead rv">The same app as on Windows, built for the Mac: the whole brain built in, the arena, connectome and 3D fly, and game control that watches a game window and presses its keys. macOS 12 Monterey or newer.</p>
     <div class="mg">
       <div class="mc rv">
         <div class="chip"><b class="grad">arm64</b></div>
         <h3>Apple silicon</h3>
         <p>For M1, M2, M3 and other M-series Macs.</p>
-        <span class="pill" aria-disabled="true" style="opacity:.5;pointer-events:none">Coming soon</span>
+        <a class="pill" href="https://github.com/ProProgramer123/fly-brain-web/releases/latest/download/FlyBrain-mac-arm64.dmg">Download beta</a>
       </div>
       <div class="mc rv" style="--d:.12s">
         <div class="chip"><b class="grad">x64</b></div>
         <h3>Intel Mac</h3>
         <p>For Macs with an Intel processor.</p>
-        <span class="pill" aria-disabled="true" style="opacity:.5;pointer-events:none">Coming soon</span>
+        <a class="pill" href="https://github.com/ProProgramer123/fly-brain-web/releases/latest/download/FlyBrain-mac-x64.dmg">Download beta</a>
       </div>
     </div>
     <ol class="how rv">
-      <li>Extract the <b>entire</b> ZIP.</li>
-      <li>Run <b>Install Fly Brain.command</b> to add the app to Applications.</li>
-      <li>Allow <b>Screen Recording</b> and <b>Accessibility</b> to use window capture and game control.</li>
+      <li>Open the .dmg and drag <b>Fly Brain</b> into Applications.</li>
+      <li>Open Fly Brain. If macOS says it can't check the app, go to <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+      <li>For game control, allow <b>Screen Recording</b> and <b>Accessibility</b> when asked.</li>
     </ol>
-    <p class="fine">These are developer preview builds. They are not notarized by Apple, and native capture and input still need testing on a real Mac.<br>New Mac builds are on the way. Until then, the web app runs on any Mac in Safari or Chrome.</p>
+    <p class="fine">This is a beta. It isn't notarized by Apple yet and doesn't update itself, so get new versions here. On a Mac keyboard, press fn&nbsp;F8 to start or stop game control.<br>The web app also runs on any Mac in Safari or Chrome.</p>
   </div>
 </section>
 

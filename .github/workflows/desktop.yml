@@ -1,9 +1,10 @@
-# Builds the Fly Brain Windows app: bundles the open-source fly brain model, runs the unit tests and
-# an end-to-end smoke test of the real app, and packages FlyBrain-Setup.exe.
-# Pull requests upload the installer and screenshots as build artifacts. Pushes to main also publish a
+# Builds the Fly Brain desktop apps for Windows and macOS: bundles the open-source fly brain model, runs
+# the unit tests and an end-to-end smoke test of the real app on each OS, and packages FlyBrain-Setup.exe
+# and the Mac beta .dmg files (Apple silicon and Intel).
+# Pull requests upload the installers and screenshots as build artifacts. Pushes to main also publish a
 # GitHub release (tag v<version> from desktop/package.json), which is what the website's download
-# button and the app's auto-updater point at. Bump the version in desktop/package.json to ship an update.
-name: Windows app
+# buttons and the Windows auto-updater point at. Bump the version in desktop/package.json to ship an update.
+name: Desktop apps
 
 on:
   push:
@@ -21,12 +22,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  windows:
-    runs-on: windows-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            package: npx electron-builder --win --x64 --publish never
+            files: dist/FlyBrain-Setup.exe dist/FlyBrain-Setup.exe.blockmap dist/latest.yml
+          - os: macos-latest
+            name: mac
+            package: npx electron-builder --mac --publish never
+            files: dist/FlyBrain-mac-arm64.dmg dist/FlyBrain-mac-x64.dmg
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     defaults:
       run:
         working-directory: desktop
+        shell: bash
     steps:
       - uses: actions/checkout@v5
 
@@ -41,12 +56,16 @@ jobs:
         with:
           path: |
             desktop/.model-src/node_modules
-          key: model-deps-${{ hashFiles('desktop/scripts/build-model.mjs') }}
+          key: model-deps-${{ runner.os }}-${{ hashFiles('desktop/scripts/build-model.mjs') }}
 
       - run: npm ci
 
       - name: Unit tests
         run: npm test
+
+      - name: Build the Mac key helper
+        if: runner.os == 'macOS'
+        run: npm run keys:mac
 
       - name: Build the fly brain model
         run: npm run model
@@ -56,35 +75,46 @@ jobs:
         env:
           SMOKE_PRINT_SHOTS: '1'
 
-      - name: Package the installer
-        shell: bash
+      - name: Package
         run: |
-          npx electron-builder --win --x64 --publish never
-          ls -l dist/FlyBrain-Setup.exe dist/FlyBrain-Setup.exe.blockmap dist/latest.yml
-
-      # electron-builder's own GitHub publisher races itself creating the release (two parallel
-      # POSTs, one fails with 422), so publish with gh: create the release once, upload with clobber.
-      - name: Publish the release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        shell: bash
-        run: |
-          VER=$(node -p "require('./package.json').version")
-          FILES="dist/FlyBrain-Setup.exe dist/FlyBrain-Setup.exe.blockmap dist/latest.yml"
-          ls $FILES
-          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Fly Brain $VER" --notes "Fly Brain for Windows $VER. Download FlyBrain-Setup.exe below."
-          gh release upload "v$VER" $FILES --clobber
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ${{ matrix.package }}
+          ls -l ${{ matrix.files }}
 
       - uses: actions/upload-artifact@v5
         with:
-          name: FlyBrain-Setup
-          path: desktop/dist/FlyBrain-Setup.exe
+          name: installer-${{ matrix.name }}
+          path: |
+            desktop/dist/FlyBrain-Setup.exe
+            desktop/dist/FlyBrain-Setup.exe.blockmap
+            desktop/dist/latest.yml
+            desktop/dist/FlyBrain-mac-*.dmg
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.name }}
           path: desktop/smoke-shots/
           if-no-files-found: ignore
+
+  # One job publishes both apps, after both built, so the release is created once.
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: installer-*
+          path: out
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          VER=$(node -p "require('./desktop/package.json').version")
+          ls -l out
+          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Fly Brain $VER" \
+            --notes "Fly Brain $VER. Windows: download FlyBrain-Setup.exe. Mac (beta): FlyBrain-mac-arm64.dmg for Apple silicon, FlyBrain-mac-x64.dmg for Intel. The Mac beta isn't notarized by Apple: open it once, then choose Open Anyway in System Settings > Privacy & Security."
+          gh release upload "v$VER" out/* --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
