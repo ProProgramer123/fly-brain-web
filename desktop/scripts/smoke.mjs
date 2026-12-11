@@ -82,6 +82,17 @@ for (const [i, page, wait] of [[3, 'play', 2500], [4, 'keys', 1500], [5, 'connec
     catch { fail(`${page} did not finish loading`); }
     await win.waitForTimeout(3000);
   } else await win.waitForTimeout(wait);
+  if (page === 'play') {
+    // capture the whole screen like a game window: the eye view must stay a visible 16:9 picture while frames arrive
+    try {
+      await win.waitForSelector('#wins .win', { timeout: 15000 });
+      await win.evaluate(() => [...document.querySelectorAll('#wins .win')].pop().click());
+      await win.waitForFunction(() => /frames a second/.test(document.querySelector('#capFps').textContent), null, { timeout: 20000 });
+      const r = await win.evaluate(() => { const b = document.querySelector('.eyeview').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height), fps: document.querySelector('#capFps').textContent }; });
+      console.log('eye view while capturing:', JSON.stringify(r));
+      if (r.h < r.w * 0.5) fail(`eye view collapsed while capturing: ${r.w}x${r.h}`);
+    } catch (e) { fail('capture: ' + e.message); }
+  }
   await shot(`${i}-${page}.png`);
 }
 
