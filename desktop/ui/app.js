@@ -255,14 +255,15 @@ async function pickWindow(w, quiet = false) {
 function startCapture() {
   clearInterval(capTimer);
   capTimer = setInterval(captureTick, 1000 / +settings.capFps);
-  $('.eyeview').classList.add('live');
+  capCount = 0; capT0 = performance.now(); // so the first reading isn't averaged over the time before capture started
+  $('.eyeview').classList.add('capturing');
 }
 function stopCapture() {
   clearInterval(capTimer); capTimer = 0;
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; video = null; lastLum = null;
   sendScreen(null);
-  $('.eyeview').classList.remove('live'); $('#capFps').textContent = 'Not capturing';
+  $('.eyeview').classList.remove('capturing'); $('#capFps').textContent = 'Not capturing';
 }
 function captureTick() {
   if (!video || video.readyState < 2) return;

@@ -1,7 +1,7 @@
 {
   "name": "fly-brain-desktop",
   "productName": "Fly Brain",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Fly Brain for Windows: a 165,122-neuron fruit fly brain you can watch, poke and plug into your games.",
   "main": "main.js",
   "author": "Fly Brain",
