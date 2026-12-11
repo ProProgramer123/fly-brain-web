@@ -23,13 +23,13 @@ if (!fs.existsSync(path.join(work, '.git'))) {
   run('git', ['remote', 'add', 'origin', REPO], work);
 }
 run('git', ['fetch', '-q', '--depth', '1', 'origin', COMMIT], work);
-run('git', ['checkout', '-q', '-f', COMMIT], work);
+run('git', ['-c', 'core.autocrlf=false', 'checkout', '-q', '-f', COMMIT], work);   // exact upstream bytes on Windows too
 run('git', ['clean', '-qfdx', '-e', 'node_modules'], work);
 
 // ---- patches (fail loudly if upstream moved) ----
 function patch(file, anchor, insert, where = 'after') {
   const p = path.join(work, file);
-  const src = fs.readFileSync(p, 'utf8');
+  const src = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts may have CRLF
   const n = src.split(anchor).length - 1;
   if (n !== 1) throw new Error(`patch anchor found ${n} times in ${file}: ${anchor.slice(0, 60)}`);
   fs.writeFileSync(p, src.replace(anchor, where === 'after' ? anchor + insert : insert + anchor));
