@@ -109,18 +109,22 @@ function skin(iframe) {
   if (!doc || !doc.head || doc.getElementById('fb-skin')) return;
   const l = doc.createElement('link'); l.id = 'fb-skin'; l.rel = 'stylesheet'; l.href = '/skin/model.css';
   doc.head.append(l);
-  // Hidden pages draw at 4 frames a second instead of 60-120, so a background arena leaves the GPU to your game.
-  // The simulation itself runs in workers and is unaffected.
+  // Hidden pages stop drawing (the arena keeps 4 frames a second), so the GPU and the app's one main thread
+  // stay free for the page you're on and for your game. The arena's simulation runs in workers, unaffected.
   if (!w.__fbPatched) {
-    const raf = w.requestAnimationFrame.bind(w);
-    w.requestAnimationFrame = cb => w.__fbHidden ? w.setTimeout(() => raf(cb), 250) : raf(cb);
+    const raf = w.requestAnimationFrame.bind(w), queue = [];
+    w.requestAnimationFrame = cb => { if (!w.__fbHidden) return raf(cb); if (w.__fbSlow) return w.setTimeout(() => raf(cb), 250); queue.push(cb); return 0; };
+    w.__fbResume = () => { for (const cb of queue.splice(0)) raf(cb); };
     w.__fbPatched = true;
   }
+  w.__fbSlow = iframe.closest('.page').dataset.page === 'arena';
   w.__fbHidden = iframe.closest('.page') !== $(`.page[data-page="${current}"]`);
   // app shortcuts keep working while a model page has focus
   doc.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && /^[kb]$/i.test(e.key)) { e.preventDefault(); dispatchEvent(new KeyboardEvent('keydown', { key: e.key, ctrlKey: true })); } });
 }
-function markHidden() { for (const f of Object.values(frames)) { const w = f.iframe.contentWindow; if (w) w.__fbHidden = f.page !== current; } }
+function markHidden() {
+  for (const f of Object.values(frames)) { const w = f.iframe.contentWindow; if (!w) continue; w.__fbHidden = f.page !== current; if (!w.__fbHidden) w.__fbResume?.(); }
+}
 function checkFrame(f) {
   const doc = f.iframe.contentDocument; if (!doc) return;
   skin(f.iframe);

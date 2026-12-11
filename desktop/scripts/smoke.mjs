@@ -30,10 +30,15 @@ const win = await app.firstWindow();
 const errors = [];
 win.on('pageerror', e => errors.push(e.message));
 win.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+// SMOKE_PRINT_SHOTS=1 also prints each screenshot as a small JPEG into the log, for reviewers who can't download artifacts
+const shot = async name => {
+  await win.screenshot({ path: path.join(shots, name) });
+  if (process.env.SMOKE_PRINT_SHOTS) console.log(`SHOT ${name} ${(await win.screenshot({ type: 'jpeg', quality: 45, scale: 'css' })).toString('base64')}`);
+};
 await win.setViewportSize({ width: 1440, height: 900 }).catch(() => {});
 await win.waitForSelector('.page.on[data-page=home]');
 await win.waitForTimeout(3000);
-await win.screenshot({ path: path.join(shots, '1-home.png') });
+await shot('1-home.png');
 
 await win.click('[data-go=arena][data-run]');
 const t0 = Date.now();
@@ -48,7 +53,7 @@ try {
   console.log('fly is alive:', JSON.stringify(st));
 } catch (e) { fail('arena did not come alive: ' + e.message); }
 await win.waitForTimeout(4000);
-await win.screenshot({ path: path.join(shots, '2-arena.png') });
+await shot('2-arena.png');
 
 // game vision: a striped test frame reaches the fly's worker without errors
 try {
@@ -64,16 +69,20 @@ try {
   await win.evaluate(() => document.querySelector('.page[data-page=arena] iframe').contentWindow.__arena.flies[0].worker.postMessage({ type: 'screen', screen: null }));
 } catch (e) { fail('game vision: ' + e.message); }
 
+// how long one frame of the app's main thread takes right now (jank check)
+const frameMs = () => win.evaluate(() => new Promise(r => { const t = performance.now(); requestAnimationFrame(() => requestAnimationFrame(() => r(Math.round(performance.now() - t)))); }));
 for (const [i, page, wait] of [[3, 'play', 2500], [4, 'keys', 1500], [5, 'connectome', 0], [6, 'structures', 0], [7, 'fly', 0], [8, 'textbook', 0], [9, 'settings', 1500]]) {
+  console.log(`page ${page}: two frames took ${await frameMs()} ms before switching`);
   await win.click(`#nav a[data-page=${page}]`);
   if (!wait) {
     try { await win.waitForFunction(p => document.querySelector(`.page[data-page=${p}] .loader.done`), page, { timeout: 180000 }); }
     catch { fail(`${page} did not finish loading`); }
     await win.waitForTimeout(3000);
   } else await win.waitForTimeout(wait);
-  await win.screenshot({ path: path.join(shots, `${i}-${page}.png`) });
+  await shot(`${i}-${page}.png`);
 }
 
+console.log(`final: two frames took ${await frameMs()} ms`);
 await app.close();
 const real = errors.filter(e => !/favicon|ResizeObserver|WebGPU|webgpu|adapter/i.test(e));
 if (real.length) console.warn('console errors:\n' + real.slice(0, 20).join('\n'));
