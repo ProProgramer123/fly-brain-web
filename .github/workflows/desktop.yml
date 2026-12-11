@@ -59,8 +59,20 @@ jobs:
       - name: Package the installer
         shell: bash
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF" = "refs/heads/main" ]; then PUBLISH=always; else PUBLISH=never; fi
-          npx electron-builder --win --x64 --publish "$PUBLISH"
+          npx electron-builder --win --x64 --publish never
+          ls -l dist/FlyBrain-Setup.exe dist/FlyBrain-Setup.exe.blockmap dist/latest.yml
+
+      # electron-builder's own GitHub publisher races itself creating the release (two parallel
+      # POSTs, one fails with 422), so publish with gh: create the release once, upload with clobber.
+      - name: Publish the release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          FILES="dist/FlyBrain-Setup.exe dist/FlyBrain-Setup.exe.blockmap dist/latest.yml"
+          ls $FILES
+          gh release view "v$VER" >/dev/null 2>&1 || gh release create "v$VER" --target "$GITHUB_SHA" --title "Fly Brain $VER" --notes "Fly Brain for Windows $VER. Download FlyBrain-Setup.exe below."
+          gh release upload "v$VER" $FILES --clobber
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
